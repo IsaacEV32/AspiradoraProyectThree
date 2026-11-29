@@ -32,4 +32,5 @@ public:
 	FOnChangingState OnChangeState;
 private:
 	EStatesOfGame currentState;
+	AStatesOfGame();
 };

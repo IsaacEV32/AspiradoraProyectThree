@@ -69,6 +69,13 @@ void AAspiradoraGameCharacter::BeginPlay()
 	{
 		gameManager = Cast<UGameManager>(GetGameInstance());
 		onLifeChange.AddUniqueDynamic(gameManager, &UGameManager::OnLifeChanged);
+
+	}
+	if (!IsValid(gameManager->changeGameStateManager))
+	{
+		gameManager->changeGameStateManager = Cast<AStatesOfGame>(UGameplayStatics::GetGameState(this));
+		gameManager->changeGameStateManager->OnChangeState.Broadcast(EStatesOfGame::Running);
+
 	}
 	OnTakeAnyDamage.AddDynamic(this, &AAspiradoraGameCharacter::TakeDamage);
 	maxLife = 3;
