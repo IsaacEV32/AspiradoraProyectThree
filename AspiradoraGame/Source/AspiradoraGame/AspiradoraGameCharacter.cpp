@@ -12,6 +12,7 @@
 #include "InputActionValue.h"
 #include "AspiradoraGame.h"
 
+
 UE_DEFINE_GAMEPLAY_TAG(TAG_Player, "Player");
 
 AAspiradoraGameCharacter::AAspiradoraGameCharacter()
@@ -71,9 +72,9 @@ void AAspiradoraGameCharacter::BeginPlay()
 		onLifeChange.AddUniqueDynamic(gameManager, &UGameManager::OnLifeChanged);
 
 	}
-	if (!IsValid(gameManager->changeGameStateManager))
+	while (!IsValid(gameManager->changeGameStateManager))
 	{
-		gameManager->changeGameStateManager = Cast<AStatesOfGame>(UGameplayStatics::GetGameState(this));
+		gameManager->changeGameStateManager = Cast<AStatesOfGame>(UGameplayStatics::GetGameState(GetWorld()));
 		gameManager->changeGameStateManager->OnChangeState.Broadcast(EStatesOfGame::Running);
 
 	}
@@ -99,6 +100,8 @@ void AAspiradoraGameCharacter::SetupPlayerInputComponent(UInputComponent* Player
 
 		// Dashing
 		EnhancedInputComponent->BindAction(DashAction, ETriggerEvent::Started, this, &AAspiradoraGameCharacter::DoDash);
+
+		EnhancedInputComponent->BindAction(PauseAction, ETriggerEvent::Started, this, &AAspiradoraGameCharacter::InvokePauseMenu);
 	}
 	else
 	{
@@ -184,6 +187,29 @@ void AAspiradoraGameCharacter::DoDash()
 			World->GetTimeSeconds(),
 			InterpSpeed);
 		GetWorldTimerManager().SetTimer(unusedHandle, this, &AAspiradoraGameCharacter::StopDashing, dashStop, false);
+	}
+}
+void AAspiradoraGameCharacter::InvokePauseMenu()
+{
+	if (!IsValid(gameManager))
+	{
+		UE_LOG(LogTemp, Error, TEXT("GameManager is null"));
+		return;
+	}
+	else if (!IsValid(gameManager->changeGameStateManager))
+	{
+		UE_LOG(LogTemp, Error, TEXT("changeGameStateManager is null in player"));
+		return;
+	}
+	if (!gameManager->changeGameStateManager->isPaused)
+	{
+		gameManager->changeGameStateManager->OnChangeState.Broadcast(EStatesOfGame::Pause);
+		return;
+	}
+	else
+	{
+		gameManager->changeGameStateManager->OnChangeState.Broadcast(EStatesOfGame::Running);
+		return;
 	}
 }
 void AAspiradoraGameCharacter::StopDashing()

@@ -22,9 +22,6 @@ void UMainMenuSlot::NativeConstruct()
 void UMainMenuSlot::NativeOnAddedToFocusPath(const FFocusEvent& InFocusEvent)
 {
 	OnFocused.Broadcast(this, true);
-
-
-
 	Super::NativeOnAddedToFocusPath(InFocusEvent);
 }
 void UMainMenuSlot::NativeOnRemovedFromFocusPath(const FFocusEvent& InFocusEvent)

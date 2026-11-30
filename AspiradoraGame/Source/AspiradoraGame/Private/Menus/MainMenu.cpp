@@ -3,8 +3,8 @@
 
 #include "Menus/MainMenu.h"
 #include "Kismet/GameplayStatics.h"
-#include "MenuPlayerController.h"
 #include "Blueprint/WidgetLayoutLibrary.h"
+#include "GameManager.h"
 #include "Menus/MainMenuSlot.h"
 
 void UMainMenu::NativeConstruct()
@@ -21,6 +21,18 @@ void UMainMenu::NativeConstruct()
 
 	ExitGameSlot->OnFocused.AddUObject(this, &UMainMenu::OnSlotFocused);
 	ExitGameSlot->OnPressed.AddUObject(this, &UMainMenu::OnSlotPressed);
+	UGameManager* gameManager = Cast<UGameManager>(GetGameInstance());
+	if (!IsValid(gameManager))
+	{
+		UE_LOG(LogTemp, Error, TEXT("GameManager is NULL!"));
+		return;
+	}
+	else if (!IsValid(gameManager->changeGameStateManager))
+	{
+		UE_LOG(LogTemp, Error, TEXT("changeGameStateManager is NULL!"));
+		return;
+	}
+	Cast<AStatesOfGame>(GetWorld()->GetGameState())->OnChangeState.Broadcast(EStatesOfGame::InitialState);
 
 
 }
@@ -52,9 +64,6 @@ void UMainMenu::OnSlotPressed(UMainMenuSlot * MainMenuSlot)
 	if (*MainMenuSlot->GetName() == FString("NewGameSlot"))
 	{
 		UE_LOG(LogTemp, Error, TEXT("Pressed %s"), *MainMenuSlot->GetName());
-		AMenuPlayerController* playerController = Cast<AMenuPlayerController>(UGameplayStatics::GetPlayerController(GetWorld(), 0));
-		playerController->SetInputMode(FInputModeGameOnly());
-		playerController->SetShowMouseCursor(false);
 		UWidgetLayoutLibrary::RemoveAllWidgets(this);
 		UGameplayStatics::OpenLevel(GetWorld(), "Lvl_ThirdPerson");
 	}
