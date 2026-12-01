@@ -9,7 +9,6 @@
 /**
  * 
  */
-class UPauseMenu;
 UENUM()
 enum class EStatesOfGame : uint8
 {
@@ -31,9 +30,6 @@ public:
 	UFUNCTION()
 	void CheckState();
 	FOnChangingState OnChangeState;
-
-	bool isPaused;
 private:
 	EStatesOfGame currentState;
-	AStatesOfGame();
 };

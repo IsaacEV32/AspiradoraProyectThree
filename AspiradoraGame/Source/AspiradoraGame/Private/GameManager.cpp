@@ -6,13 +6,16 @@ UGameManager::UGameManager()
 {
 	life = 3;
 	maxLife = 3;
-
+	
 }
-void UGameManager::Init()
+void UGameManager::BeginPlay()
 {
-	changeGameStateManager = Cast<AStatesOfGame>(UGameplayStatics::GetGameState(this));
-	UE_LOG(LogTemp, Warning, TEXT("ChangeManager: %d"), changeGameStateManager);
+	hud = UGameplayStatics::GetPlayerController(this, 0)->GetHUD<AHUDView>();
+	changeGameStateManager = Cast<AStatesOfGame>(GetWorld()->GetGameState());
+	changeGameStateManager->OnChangeState.AddUniqueDynamic(changeGameStateManager, &AStatesOfGame::ChangeState);
+	changeGameStateManager->OnChangeState.Broadcast(EStatesOfGame::InitialState);
 }
+
 FText UGameManager::RequestChangeOfHealth()
 {
 	if (!IsValid(hud))
@@ -21,9 +24,11 @@ FText UGameManager::RequestChangeOfHealth()
 		hud = UGameplayStatics::GetPlayerController(this, 0)->GetHUD<AHUDView>();
 		return textNull;
 	}
-	if (!IsValid(changeGameStateManager))
+	else if (!IsValid(changeGameStateManager))
 	{
-		changeGameStateManager = Cast<AStatesOfGame>(UGameplayStatics::GetGameState(this));
+		changeGameStateManager = Cast<AStatesOfGame>(GetWorld()->GetGameState());
+		changeGameStateManager->OnChangeState.AddUniqueDynamic(changeGameStateManager, &AStatesOfGame::ChangeState);
+		changeGameStateManager->OnChangeState.Broadcast(EStatesOfGame::InitialState);
 	}
 	return hud->GetHealthIntText(life);
 

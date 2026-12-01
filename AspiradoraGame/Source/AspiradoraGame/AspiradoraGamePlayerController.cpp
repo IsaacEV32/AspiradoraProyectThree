@@ -8,7 +8,6 @@
 #include "Blueprint/UserWidget.h"
 #include "AspiradoraGame.h"
 #include "Widgets/Input/SVirtualJoystick.h"
-#include "Menus/PauseMenu.h"
 
 void AAspiradoraGamePlayerController::BeginPlay()
 {
@@ -25,15 +24,13 @@ void AAspiradoraGamePlayerController::BeginPlay()
 			// add the controls to the player screen
 			MobileControlsWidget->AddToPlayerScreen(0);
 
-		}
-		else {
+		} else {
 
 			UE_LOG(LogAspiradoraGame, Error, TEXT("Could not spawn mobile controls widget."));
 
 		}
 
 	}
-	PauseMenu = CreateWidget<UPauseMenu>(GetWorld(), PauseMenuClass);
 }
 
 void AAspiradoraGamePlayerController::SetupInputComponent()
@@ -67,30 +64,4 @@ bool AAspiradoraGamePlayerController::ShouldUseTouchControls() const
 {
 	// are we on a mobile platform? Should we force touch?
 	return SVirtualJoystick::ShouldDisplayTouchInterface() || bForceTouchControls;
-}
-
-
-void AAspiradoraGamePlayerController::SetVisiblePauseMenu(bool isPaused)
-{
-	if (!IsValid(PauseMenu))
-	{
-		UE_LOG(LogTemp, Error, TEXT("PauseMenu is null"));
-		return;
-	}
-	if (isPaused)
-	{
-		PauseMenu->AddToViewport();
-	}
-	else
-	{
-		if (IsValid(PauseMenu))
-		{
-			PauseMenu->RemoveFromParent();
-		}
-	}
-}
-
-UPauseMenu* AAspiradoraGamePlayerController::GetPauseMenu()
-{
-	return PauseMenu;
 }

@@ -16,8 +16,9 @@ UCLASS()
 class ASPIRADORAGAME_API UGameManager : public UGameInstance
 {
 	GENERATED_BODY()
+
 protected:
-	virtual void Init() override;
+	virtual void BeginPlay();
 public: 
 	UGameManager();
 	UFUNCTION(BlueprintPure, Category = "Health")
