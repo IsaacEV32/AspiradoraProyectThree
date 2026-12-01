@@ -22,16 +22,16 @@ void UMainMenu::NativeConstruct()
 	ExitGameSlot->OnFocused.AddUObject(this, &UMainMenu::OnSlotFocused);
 	ExitGameSlot->OnPressed.AddUObject(this, &UMainMenu::OnSlotPressed);
 	UGameManager* gameManager = Cast<UGameManager>(GetGameInstance());
-	if (!IsValid(gameManager))
-	{
-		UE_LOG(LogTemp, Error, TEXT("GameManager is NULL!"));
-		return;
-	}
-	else if (!IsValid(gameManager->changeGameStateManager))
-	{
-		UE_LOG(LogTemp, Error, TEXT("changeGameStateManager is NULL!"));
-		return;
-	}
+	//if (!IsValid(gameManager))
+	//{
+	//	UE_LOG(LogTemp, Error, TEXT("GameManager is NULL!"));
+	//	return;
+	//}
+	//else if (!IsValid(gameManager->changeGameStateManager))
+	//{
+	//	UE_LOG(LogTemp, Error, TEXT("changeGameStateManager is NULL!"));
+	//	return;
+	//}
 	Cast<AStatesOfGame>(GetWorld()->GetGameState())->OnChangeState.Broadcast(EStatesOfGame::InitialState);
 
 

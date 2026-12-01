@@ -66,18 +66,8 @@ AAspiradoraGameCharacter::AAspiradoraGameCharacter()
 void AAspiradoraGameCharacter::BeginPlay()
 {
 	Super::BeginPlay();
-	while (!IsValid(gameManager))
-	{
-		gameManager = Cast<UGameManager>(GetGameInstance());
-		onLifeChange.AddUniqueDynamic(gameManager, &UGameManager::OnLifeChanged);
-
-	}
-	while (!IsValid(gameManager->changeGameStateManager))
-	{
-		gameManager->changeGameStateManager = Cast<AStatesOfGame>(UGameplayStatics::GetGameState(GetWorld()));
-		gameManager->changeGameStateManager->OnChangeState.Broadcast(EStatesOfGame::Running);
-
-	}
+	onLifeChange.AddUniqueDynamic(Cast<UGameManager>(GetGameInstance()), &UGameManager::OnLifeChanged);
+	Cast<AStatesOfGame>(UGameplayStatics::GetGameState(GetWorld()))->OnChangeState.Broadcast(EStatesOfGame::Running);
 	OnTakeAnyDamage.AddDynamic(this, &AAspiradoraGameCharacter::TakeDamage);
 	maxLife = 3;
 	life = 3;
@@ -191,24 +181,14 @@ void AAspiradoraGameCharacter::DoDash()
 }
 void AAspiradoraGameCharacter::InvokePauseMenu()
 {
-	if (!IsValid(gameManager))
+	if (!Cast<AStatesOfGame>(UGameplayStatics::GetGameState(GetWorld()))->isPaused)
 	{
-		UE_LOG(LogTemp, Error, TEXT("GameManager is null"));
-		return;
-	}
-	else if (!IsValid(gameManager->changeGameStateManager))
-	{
-		UE_LOG(LogTemp, Error, TEXT("changeGameStateManager is null in player"));
-		return;
-	}
-	if (!gameManager->changeGameStateManager->isPaused)
-	{
-		gameManager->changeGameStateManager->OnChangeState.Broadcast(EStatesOfGame::Pause);
+		Cast<AStatesOfGame>(UGameplayStatics::GetGameState(GetWorld()))->OnChangeState.Broadcast(EStatesOfGame::Pause);
 		return;
 	}
 	else
 	{
-		gameManager->changeGameStateManager->OnChangeState.Broadcast(EStatesOfGame::Running);
+		Cast<AStatesOfGame>(UGameplayStatics::GetGameState(GetWorld()))->OnChangeState.Broadcast(EStatesOfGame::Running);
 		return;
 	}
 }
@@ -264,7 +244,7 @@ void AAspiradoraGameCharacter::ReceiveDamage(int amount)
 		{
 			DisableInput(PC);
 		}
-		gameManager->changeGameStateManager->OnChangeState.Broadcast(EStatesOfGame::Dead);
+		Cast<AStatesOfGame>(UGameplayStatics::GetGameState(GetWorld()))->OnChangeState.Broadcast(EStatesOfGame::Dead);
 	}
 }
 
