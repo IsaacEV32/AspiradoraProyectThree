@@ -8,6 +8,7 @@
 #include "NativeGameplayTags.h"
 #include "GameplayTagContainer.h"
 #include "Public/GameManager.h"
+#include "AspiradoraGamePlayerController.h"
 #include "AspiradoraGameCharacter.generated.h"
 
 class USpringArmComponent;
@@ -63,6 +64,9 @@ protected:
 	UPROPERTY(EditAnywhere, Category="Input")
 	UInputAction* DashAction;
 
+	UPROPERTY(EditAnywhere, Category = "UI")
+	UInputAction* PauseAction;
+
 public:
 
 	/** Constructor */
@@ -104,6 +108,9 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Input")
 	virtual void DoDash();
+
+	UFUNCTION(BlueprintCallable, Category = "UI")
+	virtual void InvokePauseMenu();
 
 	UFUNCTION()
 	void StopDashing();
@@ -154,6 +161,9 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "GameManager")
 	UGameManager* gameManager;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "PauseMenu")
+	AAspiradoraGamePlayerController* playerController;
 	UPROPERTY(EditAnywhere)
 	float dashDistance;
 
