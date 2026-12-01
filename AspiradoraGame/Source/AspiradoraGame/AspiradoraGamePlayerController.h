@@ -8,7 +8,7 @@
 
 class UInputMappingContext;
 class UUserWidget;
-
+class UPauseMenu;
 /**
  *  Basic PlayerController class for a third person game
  *  Manages input mappings
@@ -40,6 +40,10 @@ protected:
 	UPROPERTY(EditAnywhere, Config, Category = "Input|Touch Controls")
 	bool bForceTouchControls = false;
 
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "UI")
+	TSubclassOf<UPauseMenu> PauseMenuClass;
+	UPROPERTY()
+	TObjectPtr<UPauseMenu> PauseMenu;
 	/** Gameplay initialization */
 	virtual void BeginPlay() override;
 
@@ -49,4 +53,7 @@ protected:
 	/** Returns true if the player should use UMG touch controls */
 	bool ShouldUseTouchControls() const;
 
+public:
+	void SetVisiblePauseMenu(bool isPaused);
+	UPauseMenu* GetPauseMenu();
 };
