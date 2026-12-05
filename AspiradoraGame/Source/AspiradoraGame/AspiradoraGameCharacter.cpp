@@ -10,6 +10,11 @@
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
 #include "InputActionValue.h"
+#include "Engine/World.h"
+#include "Engine/OverlapResult.h"
+#include "Components/PrimitiveComponent.h"
+#include "DrawDebugHelpers.h"
+#include "Absorbable.h"
 #include "AspiradoraGame.h"
 
 UE_DEFINE_GAMEPLAY_TAG(TAG_Player, "Player");
@@ -59,7 +64,12 @@ AAspiradoraGameCharacter::AAspiradoraGameCharacter()
 	onLifeChange.Broadcast(life, maxLife);
 
 	InteractableTags.AddTag(FGameplayTag::RequestGameplayTag(FName("Player")));
-	maxAbsorbedObjects = 2;
+	//Aspiradora: 2 huecos vacios
+	charges.Init(nullptr, numCharges);
+	absorbRange = 150.f;
+	absorbRadius = 120.f;
+	releaseForce = 1200.f;
+	showAbsorbDebug = false;
 
 	// Note: The skeletal mesh and anim blueprint references on the Mesh component (inherited from Character) 
 	// are set in the derived blueprint asset named ThirdPersonCharacter (to avoid direct content references in C++)
@@ -75,6 +85,8 @@ void AAspiradoraGameCharacter::BeginPlay()
 	OnTakeAnyDamage.AddDynamic(this, &AAspiradoraGameCharacter::TakeDamage);
 	maxLife = 3;
 	life = 3;
+
+	charges.SetNum(numCharges);
 }
 void AAspiradoraGameCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 {
@@ -94,6 +106,9 @@ void AAspiradoraGameCharacter::SetupPlayerInputComponent(UInputComponent* Player
 
 		// Dashing
 		EnhancedInputComponent->BindAction(DashAction, ETriggerEvent::Started, this, &AAspiradoraGameCharacter::DoDash);
+
+		EnhancedInputComponent->BindAction(AbsorbAction, ETriggerEvent::Started, this, &AAspiradoraGameCharacter::TryAbsorb);
+		EnhancedInputComponent->BindAction(ReleaseAction, ETriggerEvent::Started, this, &AAspiradoraGameCharacter::DoRelease);
 	}
 	else
 	{
@@ -247,3 +262,180 @@ void AAspiradoraGameCharacter::Heal(int amount)
 	life = FMath::Clamp(life + amount, 0, maxLife);
 	onLifeChange.Broadcast(life, maxLife);
 }
+
+int AAspiradoraGameCharacter::GetChargesCount() const
+{
+	int count = 0;
+	for (const TObjectPtr<AActor>& charge : charges)
+	{
+		if (IsValid(charge))
+		{
+			count++;
+		}
+	}
+	return count;
+}
+
+void AAspiradoraGameCharacter::TryAbsorb()
+{
+	if (IsDead())
+	{
+		return;
+	}
+
+	if (IsVacuumFull())
+	{
+		//Efecto de algun tipo
+		return;
+	}
+
+	//Esfera buscar absorbable
+	const FVector Center = GetActorLocation() + GetActorForwardVector() * absorbRange;
+
+	TArray<FOverlapResult> posibleObjects;
+	//Ingonor el propio personaje
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(VacuumAbsorb), false, this); 
+
+	GetWorld()->OverlapMultiByObjectType(
+		posibleObjects,
+		Center,
+		FQuat::Identity,
+		FCollisionObjectQueryParams(FCollisionObjectQueryParams::AllObjects),
+		FCollisionShape::MakeSphere(absorbRadius),
+		Params);
+
+	//Debug para ver el la bola que absorve
+	if (showAbsorbDebug)
+	{
+		DrawDebugSphere(GetWorld(), Center, absorbRadius, 16, FColor::Cyan, false, 1.f);
+	}
+
+	AActor* Closest = nullptr;
+	float ClosestDistSq = TNumericLimits<float>::Max();
+
+	//Por cada posible objeto comprobamos si es apto para ser absorvido 
+	for (const FOverlapResult& object : posibleObjects)
+	{
+		AActor* absorbable = object.GetActor();
+
+		//Si no es un objeto que hereda de Absorbable por c++ o por blueprint salta al siguiente
+		if (!IsValid(absorbable) || !absorbable->Implements<UAbsorbable>() || charges.Contains(absorbable))
+		{
+			continue;
+		}
+
+		//Si no se puede absorber salta al siguiente
+		if (!IAbsorbable::Execute_CanBeAbsorbed(absorbable, this))
+		{
+			//Aqui podria ir efecto de todavia no se puede absorber 
+			continue;
+		}
+
+		//Pilla el mas cercano
+		const float DistSq = FVector::DistSquared(GetActorLocation(), absorbable->GetActorLocation());
+		if (DistSq < ClosestDistSq)
+		{
+			ClosestDistSq = DistSq;
+			Closest = absorbable;
+		}
+	}
+
+	if (Closest)
+	{
+		Absorb(Closest);
+	}
+}
+
+bool AAspiradoraGameCharacter::Absorb(AActor* Target)
+{
+	//Buscar el primer hueco libre
+	int32 slot = INDEX_NONE;
+	for (int32 i = 0; i < charges.Num(); i++)
+	{
+		if (!IsValid(charges[i]))
+		{
+			slot = i;
+			break;
+		}
+	}
+
+	if (slot == INDEX_NONE)
+	{
+		return false;
+	}
+
+	//Apagar fisicas
+	bool bHadPhysics = false;
+	if (UPrimitiveComponent* Prim = Cast<UPrimitiveComponent>(Target->GetRootComponent()))
+	{
+		bHadPhysics = Prim->IsSimulatingPhysics();
+		Prim->SetSimulatePhysics(false);
+	}
+
+	//Desactivar colisiones y tick y ocultarlo
+	Target->SetActorHiddenInGame(true);
+	Target->SetActorEnableCollision(false);
+	Target->SetActorTickEnabled(false);
+
+	//Guardo el objeto en su slot de carga
+	charges[slot] = Target;
+
+	//Llamo al evento de a absorver de mi player y del objeto
+	IAbsorbable::Execute_OnAbsorbed(Target, this);
+	OnObjectAbsorbed(Target);
+
+	return true;
+}
+
+void AAspiradoraGameCharacter::DoRelease()
+{
+	if (IsDead())
+	{
+		return;
+	}
+
+	AActor* object = Release();
+
+	if (object == nullptr) 
+	{
+		//Efecto de no cargas
+		return;
+	}
+
+	//Llamamos al evento OnRelease del player y del objeto
+	IAbsorbable::Execute_OnReleased(object, this);
+	OnObjectReleased(object);
+
+	//APlICAMOS FUERZA AL OBJETO
+
+}
+
+AActor* AAspiradoraGameCharacter::Release()
+{
+	AActor* object = nullptr;
+
+	if (GetChargesCount() < 1) return object;
+
+	for (int32 i = charges.Num() - 1; i >= 0; i--)
+	{
+		//Si el hueco no es nulo y es valido se selecciona
+		if (charges[i] != nullptr && IsValid(charges[i]))
+		{
+			object = charges[i];
+			charges[i] = nullptr;
+
+			//Colocarlo delante del personaje
+			const FVector SpawnLocation = GetActorLocation() + GetActorForwardVector() * 120.f + FVector(0.f, 0.f, 50.f);
+			object->SetActorLocation(SpawnLocation, false, nullptr, ETeleportType::TeleportPhysics);
+
+			//Volver a mostrarlo y activarlo
+			object->SetActorHiddenInGame(false);
+			object->SetActorEnableCollision(true);
+			object->SetActorTickEnabled(true);
+
+			return object;
+		}
+	}
+	return object;
+}
+

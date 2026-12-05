@@ -63,13 +63,13 @@ protected:
 	UPROPERTY(EditAnywhere, Category="Input")
 	UInputAction* DashAction;
 
-	////Absorber con la aspiradora
-	//UPROPERTY(EditAnywhere, Category = "Input")
-	//UInputAction* AbsorbAction;
+	//Absorber con la aspiradora
+	UPROPERTY(EditAnywhere, Category = "Input")
+	UInputAction* AbsorbAction;
 
-	////Expular objeto absorvido
-	//UPROPERTY(EditAnywhere, Category = "Input")
-	//UInputAction* ReleaseAction;
+	//Expular objeto absorvido
+	UPROPERTY(EditAnywhere, Category = "Input")
+	UInputAction* ReleaseAction;
 
 public:
 
@@ -137,32 +137,37 @@ public:
 	UFUNCTION()
 	int32& GetCurrentLife();
 
-	//UFUNCTION(BlueprintCallable, Category = "Aspiradora")
-	//void Absorb();
+	//Absorve el objeto
+	UFUNCTION(BlueprintCallable, Category = "Aspiradora")
+	bool Absorb(AActor* Target);
 
-	////Prueba si esta listo para absorber
-	//UFUNCTION(BlueprintCallable, Category = "Aspiradora")
-	//bool TryAbsorb(AActor* Target);
+	//Busca objetos absorbilbes
+	UFUNCTION(BlueprintCallable, Category = "Aspiradora")
+	void TryAbsorb();
 
-	////Expulsa el objeto absorvido 
-	//UFUNCTION(BlueprintCallable, Category = "Aspiradora")
-	//AActor* Release();
+	//Expulsa el ultimo objeto absorvido
+	UFUNCTION(BlueprintCallable, Category = "Aspiradora")
+	AActor* Release();
 
-	////Devuelve la cantidad de objetos absorvidos
-	//UFUNCTION(BlueprintPure, Category = "Aspiradora")
-	//int GetAbsorbedCount() const { return absorbedObjects.Num(); }
+	//Lo que llama el boton de expulsar (lo ue llamara el BindAction, necesita ser void)
+	UFUNCTION(BlueprintCallable, Category = "Aspiradora")
+	void DoRelease();
 
-	////Devuelve si esta llena la aspiradora
-	//UFUNCTION(BlueprintPure, Category = "Aspiradora")
-	//bool IsVacuumFull() const { return absorbedObjects.Num() >= maxAbsorbedObjects; }
+	//Devuelve la cantidad de huecos usados en cargas
+	UFUNCTION(BlueprintPure, Category = "Aspiradora")
+	int GetChargesCount() const;
 
-	////Evento Abosrber
-	//UFUNCTION(BlueprintImplementableEvent, Category = "Aspiradora")
-	//void OnObjectAbsorbed(AActor* Object);
+	//Devuelve si esta llena la aspiradora (los 2 huecos usados)
+	UFUNCTION(BlueprintPure, Category = "Aspiradora")
+	bool IsVacuumFull() const { return GetChargesCount() >= numCharges; }
 
-	////Evento Expulsar
-	//UFUNCTION(BlueprintImplementableEvent, Category = "Aspiradora")
-	//void OnObjectReleased(AActor* Object);
+	//Evento Abosrber
+	UFUNCTION(BlueprintImplementableEvent, Category = "Aspiradora")
+	void OnObjectAbsorbed(AActor* Object);
+
+	//Evento Expulsar
+	UFUNCTION(BlueprintImplementableEvent, Category = "Aspiradora")
+	void OnObjectReleased(AActor* Object);
 
 public:
 
@@ -203,13 +208,28 @@ public:
 
 	UPROPERTY()
 	FTimerHandle unusedHandle;
-	
-	//Lista de objetos absorvidos
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Aspiradora")
-	TArray<TObjectPtr<AActor>> absorbedObjects;
 
-	//Maximo de objetos absorvibles
+	//Numero de cargas de la aspiradora
+	static constexpr int32 numCharges = 2;
+
+	//Objetos absorbidos:  hueco vacio = nullptr
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Aspiradora")
+	TArray<TObjectPtr<AActor>> charges;
+
+	//Distancia delante del personaje a la que busca objetos
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Aspiradora", meta = (ClampMin = "0"))
+	float absorbRange;
+
+	//Radio de la esfera de busqueda
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Aspiradora", meta = (ClampMin = "1"))
-	int maxAbsorbedObjects;
+	float absorbRadius;
+
+	//Fuerza con la que sale el objeto al expulsarlo
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Aspiradora", meta = (ClampMin = "0"))
+	float releaseForce;
+
+	//Dibuja la esfera de busqueda al aspirar
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Aspiradora")
+	bool showAbsorbDebug;
 };
 
