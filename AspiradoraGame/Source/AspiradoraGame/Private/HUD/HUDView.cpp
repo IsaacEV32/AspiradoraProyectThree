@@ -18,7 +18,7 @@ void AHUDView::BeginPlay()
 		CurrentWidget = CreateWidget<UUserWidget>(GetWorld(), HUDWidgetClass);
 		if (CurrentWidget)
 		{
-			CurrentWidget->AddToViewport();
+			/*CurrentWidget->AddToViewport();*/
 			
 		}
 		else
