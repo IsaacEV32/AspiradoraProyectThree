@@ -17,6 +17,7 @@
 #include "Absorbable.h"
 #include "AspiradoraGame.h"
 
+
 UE_DEFINE_GAMEPLAY_TAG(TAG_Player, "Player");
 
 AAspiradoraGameCharacter::AAspiradoraGameCharacter()
@@ -77,11 +78,8 @@ AAspiradoraGameCharacter::AAspiradoraGameCharacter()
 void AAspiradoraGameCharacter::BeginPlay()
 {
 	Super::BeginPlay();
-	while (!IsValid(gameManager))
-	{
-		gameManager = Cast<UGameManager>(GetGameInstance());
-		onLifeChange.AddUniqueDynamic(gameManager, &UGameManager::OnLifeChanged);
-	}
+	onLifeChange.AddUniqueDynamic(Cast<UGameManager>(GetGameInstance()), &UGameManager::OnLifeChanged);
+	Cast<AStatesOfGame>(UGameplayStatics::GetGameState(GetWorld()))->OnChangeState.Broadcast(EStatesOfGame::Running);
 	OnTakeAnyDamage.AddDynamic(this, &AAspiradoraGameCharacter::TakeDamage);
 	maxLife = 3;
 	life = 3;
@@ -109,6 +107,7 @@ void AAspiradoraGameCharacter::SetupPlayerInputComponent(UInputComponent* Player
 
 		EnhancedInputComponent->BindAction(AbsorbAction, ETriggerEvent::Started, this, &AAspiradoraGameCharacter::TryAbsorb);
 		EnhancedInputComponent->BindAction(ReleaseAction, ETriggerEvent::Started, this, &AAspiradoraGameCharacter::DoRelease);
+		EnhancedInputComponent->BindAction(PauseAction, ETriggerEvent::Started, this, &AAspiradoraGameCharacter::InvokePauseMenu);
 	}
 	else
 	{
@@ -196,6 +195,19 @@ void AAspiradoraGameCharacter::DoDash()
 		GetWorldTimerManager().SetTimer(unusedHandle, this, &AAspiradoraGameCharacter::StopDashing, dashStop, false);
 	}
 }
+void AAspiradoraGameCharacter::InvokePauseMenu()
+{
+	if (!Cast<AStatesOfGame>(UGameplayStatics::GetGameState(GetWorld()))->isPaused)
+	{
+		Cast<AStatesOfGame>(UGameplayStatics::GetGameState(GetWorld()))->OnChangeState.Broadcast(EStatesOfGame::Pause);
+		return;
+	}
+	else
+	{
+		Cast<AStatesOfGame>(UGameplayStatics::GetGameState(GetWorld()))->OnChangeState.Broadcast(EStatesOfGame::Running);
+		return;
+	}
+}
 void AAspiradoraGameCharacter::StopDashing()
 {
 	GetCharacterMovement()->StopMovementImmediately();
@@ -248,7 +260,7 @@ void AAspiradoraGameCharacter::ReceiveDamage(int amount)
 		{
 			DisableInput(PC);
 		}
-		gameManager->changeGameStateManager->OnChangeState.Broadcast(EStatesOfGame::Dead);
+		Cast<AStatesOfGame>(UGameplayStatics::GetGameState(GetWorld()))->OnChangeState.Broadcast(EStatesOfGame::Dead);
 	}
 }
 
