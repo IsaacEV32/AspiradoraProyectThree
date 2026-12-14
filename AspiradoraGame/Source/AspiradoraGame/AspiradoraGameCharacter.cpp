@@ -168,7 +168,7 @@ void AAspiradoraGameCharacter::DoDash()
 		GetCharacterMovement()->BrakingFrictionFactor = 0.f;
 		LaunchCharacter(FVector(GetCharacterMovement()->GetForwardVector().X, GetCharacterMovement()->GetForwardVector().Y, 0).GetSafeNormal() * dashDistance, true, true);
 		canDash = false;
-
+		/*
 		// could check if World is valid
 		UWorld* World = GetWorld();
 
@@ -178,6 +178,7 @@ void AAspiradoraGameCharacter::DoDash()
 			100.0f,
 			World->GetTimeSeconds(),
 			InterpSpeed);
+		*/
 		GetWorldTimerManager().SetTimer(unusedHandle, this, &AAspiradoraGameCharacter::StopDashing, dashStop, false);
 	}
 }
@@ -185,6 +186,7 @@ void AAspiradoraGameCharacter::StopDashing()
 {
 	GetCharacterMovement()->StopMovementImmediately();
 	GetCharacterMovement()->BrakingFrictionFactor = 2.f;
+	/*
 	// could check if World is valid
 	UWorld* World = GetWorld();
 	const float CurrentFOV = FollowCamera->FieldOfView;
@@ -194,6 +196,7 @@ void AAspiradoraGameCharacter::StopDashing()
 		World->GetTimeSeconds(),
 		InterpSpeed);
 	FollowCamera->SetFieldOfView(90.0f);
+	*/
 	GetWorldTimerManager().SetTimer(unusedHandle, this, &AAspiradoraGameCharacter::ResetDash, dashCooldown, false);
 }
 void AAspiradoraGameCharacter::ResetDash()
