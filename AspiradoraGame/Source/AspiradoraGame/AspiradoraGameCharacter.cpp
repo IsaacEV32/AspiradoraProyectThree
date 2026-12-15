@@ -266,9 +266,12 @@ void AAspiradoraGameCharacter::ReceiveDamage(int amount)
 		{
 			DisableInput(PC);
 		}
-		Cast<AStatesOfGame>(UGameplayStatics::GetGameState(GetWorld()))->OnChangeState.Broadcast(EStatesOfGame::Dead);
+		GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, TEXT("Me DEAD"));
 
 		OnDeath();
+
+		Cast<AStatesOfGame>(UGameplayStatics::GetGameState(GetWorld()))->OnChangeState.Broadcast(EStatesOfGame::Dead);
+
 	}
 }
 
