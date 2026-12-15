@@ -267,6 +267,8 @@ void AAspiradoraGameCharacter::ReceiveDamage(int amount)
 			DisableInput(PC);
 		}
 		Cast<AStatesOfGame>(UGameplayStatics::GetGameState(GetWorld()))->OnChangeState.Broadcast(EStatesOfGame::Dead);
+
+		OnDeath();
 	}
 }
 
@@ -427,7 +429,7 @@ void AAspiradoraGameCharacter::DoRelease()
 	IAbsorbable::Execute_OnReleasedObject(object, this);
 	OnObjectReleased(object);
 
-	//APlICAMOS FUERZA AL OBJETO
+	//ApplyFisicsTo(object);
 
 }
 
@@ -460,3 +462,7 @@ AActor* AAspiradoraGameCharacter::Release()
 	return object;
 }
 
+//void AAspiradoraGameCharacter::ApplyFisicsTo(AActor* actor)
+//{
+	//Do fisics things
+//}

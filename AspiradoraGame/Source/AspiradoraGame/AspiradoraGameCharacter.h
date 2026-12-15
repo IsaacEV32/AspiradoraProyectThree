@@ -175,6 +175,9 @@ public:
 	UFUNCTION(BlueprintImplementableEvent, Category = "Aspiradora")
 	void OnObjectReleased(AActor* Object);
 
+	//UFUNCTION(BlueprintPure, Category = "Aspiradora")
+	//void ApplyFisicsTo(AActor* Object);
+
 public:
 
 	/** Returns CameraBoom subobject **/
