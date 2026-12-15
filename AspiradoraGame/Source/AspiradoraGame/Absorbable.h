@@ -33,9 +33,9 @@ public:
 
 	//He sido expulsado
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable, Category = "Aspiradora")
-	void OnReleased(AActor* Absorber);
+	void OnReleasedObject(AActor* Absorber);
 
 	virtual bool CanBeAbsorbed_Implementation(AActor* object);
 	virtual void OnAbsorbed_Implementation(AActor* object);
-	virtual void OnReleased_Implementation(AActor* object);
+	virtual void OnReleasedObject_Implementation(AActor* object);
 };

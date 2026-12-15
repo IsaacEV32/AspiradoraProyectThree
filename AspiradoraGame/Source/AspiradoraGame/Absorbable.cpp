@@ -13,6 +13,6 @@ void IAbsorbable::OnAbsorbed_Implementation(AActor* object)
 {
 }
 
-void IAbsorbable::OnReleased_Implementation(AActor* object)
+void IAbsorbable::OnReleasedObject_Implementation(AActor* object)
 {
 }

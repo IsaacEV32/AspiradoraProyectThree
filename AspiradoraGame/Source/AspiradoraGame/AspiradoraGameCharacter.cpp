@@ -424,7 +424,7 @@ void AAspiradoraGameCharacter::DoRelease()
 	}
 
 	//Llamamos al evento OnRelease del player y del objeto
-	IAbsorbable::Execute_OnReleased(object, this);
+	IAbsorbable::Execute_OnReleasedObject(object, this);
 	OnObjectReleased(object);
 
 	//APlICAMOS FUERZA AL OBJETO
