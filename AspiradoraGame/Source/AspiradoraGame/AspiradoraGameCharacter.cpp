@@ -70,7 +70,7 @@ AAspiradoraGameCharacter::AAspiradoraGameCharacter()
 	absorbRange = 150.f;
 	absorbRadius = 120.f;
 	releaseForce = 1200.f;
-	showAbsorbDebug = false;
+	showAbsorbDebug = true;
 
 	// Note: The skeletal mesh and anim blueprint references on the Mesh component (inherited from Character) 
 	// are set in the derived blueprint asset named ThirdPersonCharacter (to avoid direct content references in C++)
@@ -105,8 +105,11 @@ void AAspiradoraGameCharacter::SetupPlayerInputComponent(UInputComponent* Player
 		// Dashing
 		EnhancedInputComponent->BindAction(DashAction, ETriggerEvent::Started, this, &AAspiradoraGameCharacter::DoDash);
 
+		//Aspiradora
 		EnhancedInputComponent->BindAction(AbsorbAction, ETriggerEvent::Started, this, &AAspiradoraGameCharacter::TryAbsorb);
 		EnhancedInputComponent->BindAction(ReleaseAction, ETriggerEvent::Started, this, &AAspiradoraGameCharacter::DoRelease);
+		
+		//Menus
 		EnhancedInputComponent->BindAction(PauseAction, ETriggerEvent::Started, this, &AAspiradoraGameCharacter::InvokePauseMenu);
 	}
 	else
@@ -290,6 +293,8 @@ int AAspiradoraGameCharacter::GetChargesCount() const
 
 void AAspiradoraGameCharacter::TryAbsorb()
 {
+	GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, TEXT("I TRY ABSORB"));
+
 	if (IsDead())
 	{
 		return;
@@ -401,6 +406,7 @@ bool AAspiradoraGameCharacter::Absorb(AActor* Target)
 
 void AAspiradoraGameCharacter::DoRelease()
 {
+	GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, TEXT("I TRY RELEASE"));
 	if (IsDead())
 	{
 		return;
