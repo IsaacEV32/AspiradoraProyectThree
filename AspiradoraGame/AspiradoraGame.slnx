@@ -10,14 +10,14 @@
     <Platform Name="Win64-arm64ec" />
   </Configurations>
   <Folder Name="/Engine/">
-    <Project Path="Intermediate/ProjectFiles/UE5.vcxproj" Id="c9322a8b-ce23-35c1-9225-193a564d7240">
+    <Project Path="Intermediate/ProjectFiles/UE5.vcxproj" Id="b92c46b5-51cc-3891-849d-12186a2f7e05">
       <BuildType Project="BuiltWithUnrealBuildTool" />
       <Platform Project="Win64" />
       <Build Project="false" />
     </Project>
   </Folder>
   <Folder Name="/Games/">
-    <Project Path="Intermediate/ProjectFiles/AspiradoraGame.vcxproj" Id="c15783cd-8e09-37d4-b199-3bf51816371b">
+    <Project Path="Intermediate/ProjectFiles/AspiradoraGame.vcxproj" Id="ba4cff3f-d759-3127-91b4-9e0078c0c4e0">
       <BuildType Solution="DebugGame Editor|Win64" Project="DebugGame_Editor" />
       <BuildType Solution="DebugGame Editor|Win64-arm64" Project="Win64_arm64_DebugGame_Editor" />
       <BuildType Solution="DebugGame Editor|Win64-arm64ec" Project="Win64_arm64ec_DebugGame_Editor" />
