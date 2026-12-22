@@ -65,7 +65,7 @@ void UMainMenu::OnSlotPressed(UMainMenuSlot * MainMenuSlot)
 	{
 		UE_LOG(LogTemp, Error, TEXT("Pressed %s"), *MainMenuSlot->GetName());
 		UWidgetLayoutLibrary::RemoveAllWidgets(this);
-		UGameplayStatics::OpenLevel(GetWorld(), "Lvl_ThirdPerson");
+		UGameplayStatics::OpenLevel(GetWorld(), "Level1");
 	}
 	else if (*MainMenuSlot->GetName() == FString("ExitGameSlot"))
 	{

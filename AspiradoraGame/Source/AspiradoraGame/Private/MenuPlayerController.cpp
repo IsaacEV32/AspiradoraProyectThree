@@ -1,8 +1,8 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
 
-#include "Menus/MainMenu.h"
 #include "MenuPlayerController.h"
+#include "Menus/MainMenu.h"
 void AMenuPlayerController::BeginPlay()
 {
 	Super::BeginPlay();
